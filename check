@@ -1,0 +1,15 @@
+#!/bin/bash
+# Runs the epts-segment-check tests offline from this directory. Creates no files.
+set -euo pipefail
+cd "$(dirname "$0")"
+export PYTHONDONTWRITEBYTECODE=1
+python3 -B -m unittest discover -s tests -t . -v
+set +e
+python3 -B -m epts_segment_check > /dev/null 2>&1
+code=$?
+set -e
+if [ "$code" -ne 2 ]; then
+  echo "expected exit 2 for a run with no files, got $code" >&2
+  exit 1
+fi
+echo "check: all tests passed and the CLI exits 2 on a usage error"
